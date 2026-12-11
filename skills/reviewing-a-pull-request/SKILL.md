@@ -28,6 +28,7 @@ Reviewers block on readability as they block on bugs.
 ## Readability
 
 Read the diff top to bottom as if you had to maintain it for five years.
+For Go code, check it against the [code style](https://github.com/HeimdallOS/heimdall/blob/main/docs/process/code-style.md); the `go-code-style` skill lists the rules in short form.
 
 - **Names.** Does every function, type and variable say what it is or does? `applyBondConfig` is a name; `process`, `handle`, `doStuff`, `data2` are not.
 - **Size.** Does each function do one thing? A function that needs a comment in the middle to separate its parts is two functions.

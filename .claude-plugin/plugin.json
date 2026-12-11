@@ -1,6 +1,6 @@
 {
   "name": "heimdallos",
-  "description": "Procedures for AI coding agents that work on HeimdallOS: design documents, config documents, controllers, integration tests, scenarios, end-to-end runs, documentation, triage and review.",
+  "description": "Procedures for AI coding agents that work on HeimdallOS: design documents, config documents, controllers, integration tests, scenarios, end-to-end runs, documentation, triage, review and the Go code style.",
   "version": "0.1.0",
   "author": {
     "name": "The HeimdallOS Authors"
