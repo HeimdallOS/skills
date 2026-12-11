@@ -3,6 +3,8 @@ name: adding-a-controller
 description: Add a COSI controller to machined in HeimdallOS/heimdall, with its resources, registration and ctest unit tests. Use when a feature needs to turn configuration or observed state into actions or new resources on the node.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Adding a controller
 
 machined is built from controllers.

@@ -3,6 +3,8 @@ name: writing-a-scenario
 description: Write a user scenario for HeimdallOS in tests/scenarios of HeimdallOS/heimdall, or run one as a tester and post a QA verdict. Use when a feature needs to be checked the way a user meets it (install, upgrade, failure and recovery, documentation walk-through), beyond what an integration test asserts.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Writing and running a scenario
 
 An integration test asserts a fact about one node.

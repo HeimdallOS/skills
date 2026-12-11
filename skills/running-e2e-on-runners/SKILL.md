@@ -3,6 +3,8 @@ name: running-e2e-on-runners
 description: Build HeimdallOS images and run the QEMU end-to-end tests on the project's self-hosted runners through GitHub Actions, then read the results and logs. Use before merging a change to boot, install, upgrade, a controller or a config document, or to reproduce a failure on a real cluster without a local build.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Running the end-to-end tests on our runners
 
 Building HeimdallOS takes hours on a laptop and booting it needs KVM, so we build and test on self-hosted runners with the labels `self-hosted`, `heimdall` and `kvm`.

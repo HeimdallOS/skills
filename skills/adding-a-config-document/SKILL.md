@@ -3,6 +3,8 @@ name: adding-a-config-document
 description: Add a new machine configuration document (a multi-document config kind such as DummyLinkConfig) to HeimdallOS/heimdall, with validation, generated code, schema, documentation and tests. Use when a feature needs new user configuration.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Adding a machine configuration document
 
 The machine configuration of HeimdallOS is a stream of YAML documents.
