@@ -3,6 +3,8 @@ name: triaging-an-issue
 description: Triage an issue in HeimdallOS/heimdall - check that the report is complete, reproduce it, find duplicates, label it and reply. Use when asked to look at new issues, to answer a bug report, or to follow up on the heimdall-bot labels needs-info and possible-duplicate.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Triaging an issue
 
 Triage turns a report into something a maintainer can act on: a confirmed bug with a reproduction, a feature request with a clear goal, a duplicate that points to the original, or a question that has an answer.

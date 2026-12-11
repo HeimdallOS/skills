@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # HeimdallOS skills
 
 This repository holds the procedures that AI coding agents follow when they work on [HeimdallOS](https://heimdallos.github.io), a community fork of Talos Linux.

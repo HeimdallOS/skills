@@ -3,6 +3,8 @@ name: writing-an-integration-test
 description: Write an integration test that runs against a booted HeimdallOS cluster, in internal/integration/api of HeimdallOS/heimdall. Use when a change in behaviour has to be proven on a real node rather than in a unit test, for example a new controller, config document, API method or a change to boot or upgrade.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Writing an integration test
 
 Unit tests check a controller with fake inputs.

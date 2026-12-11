@@ -3,6 +3,8 @@ name: writing-a-design-doc
 description: Write a design document for a HeimdallOS change in docs/design of HeimdallOS/heimdall. Use before adding an API, a configuration document, a system service, a talosctl command, a change to boot, install or upgrade, or anything that affects compatibility with Talos clusters and machine configs.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Writing a design document
 
 A design document lets the maintainers agree on a change before anyone writes the code.

@@ -3,6 +3,8 @@ name: writing-docs-from-a-live-run
 description: Write or update a HeimdallOS documentation page (tutorial, how-to or explanation on heimdallos.github.io) from a real run on a cluster, with commands and output copied from that run, an asciinema recording and a GIF. Use whenever a page tells a user to do something.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Writing documentation from a live run
 
 Every page that tells a user to do something is written after the steps were run on a real HeimdallOS cluster.

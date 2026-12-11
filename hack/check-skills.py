@@ -5,8 +5,9 @@
 
 Each skills/<name>/SKILL.md must start with YAML front matter that has a
 name equal to the directory name (lowercase letters, digits and hyphens)
-and a description of at most 1024 characters, and the README must list
-every skill. The script prints every problem it finds and exits with 1 if
+and a description of at most 1024 characters. The first line after the
+front matter is the Apache-2.0 SPDX comment, and the README must list every
+skill. The script prints every problem it finds and exits with 1 if
 there is any.
 """
 
@@ -17,6 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+SPDX = "<!-- SPDX-License-Identifier: Apache-2.0 -->"
 
 
 def front_matter(text: str) -> dict[str, str]:
@@ -46,7 +48,8 @@ def check() -> list[str]:
             problems.append(f"{where}: file is missing")
             continue
 
-        fields = front_matter(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        fields = front_matter(text)
         name, description = fields.get("name", ""), fields.get("description", "")
         if not fields:
             problems.append(f"{where}: no front matter between '---' lines at the top")
@@ -58,6 +61,10 @@ def check() -> list[str]:
             problems.append(f"{where}: description is missing; it tells the agent when to use the skill")
         elif len(description) > 1024:
             problems.append(f"{where}: description has {len(description)} characters, the limit is 1024")
+        match = FRONT_MATTER.match(text)
+        body = text[match.end():] if match else text
+        if SPDX not in body.lstrip().splitlines()[:1]:
+            problems.append(f"{where}: put '{SPDX}' on the first line after the front matter")
         if f"skills/{directory.name}/" not in readme:
             problems.append(f"README.md: skill '{directory.name}' is not listed")
 
@@ -70,7 +77,7 @@ def main() -> int:
         print(problem, file=sys.stderr)
     if problems:
         return 1
-    print("All skills have valid front matter and are listed in the README.")
+    print("All skills have valid front matter and a license header, and are listed in the README.")
     return 0
 
 

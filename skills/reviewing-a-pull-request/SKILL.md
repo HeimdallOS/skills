@@ -3,6 +3,8 @@ name: reviewing-a-pull-request
 description: Review a pull request to a HeimdallOS repository, readability first, then correctness, tests, compatibility with Talos, licensing and the process rules. Use when asked to review a pull request, or before marking your own pull request ready.
 ---
 
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Reviewing a pull request
 
 Code in HeimdallOS is written for the next person who reads it, and most of it is now written by agents.
