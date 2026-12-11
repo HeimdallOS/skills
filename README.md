@@ -20,7 +20,8 @@ The skills complement `AGENTS.md` in each HeimdallOS repository.
 | [running-e2e-on-runners](skills/running-e2e-on-runners/SKILL.md) | build images and run the QEMU end-to-end tests on the project's runners |
 | [writing-docs-from-a-live-run](skills/writing-docs-from-a-live-run/SKILL.md) | write a documentation page from a real run, with recordings |
 | [triaging-an-issue](skills/triaging-an-issue/SKILL.md) | check, reproduce, label and answer an issue |
-| [reviewing-a-pull-request](skills/reviewing-a-pull-request/SKILL.md) | review a pull request, readability first |
+| [reviewing-a-pull-request](skills/reviewing-a-pull-request/SKILL.md) | check your own pull request before you mark it ready, so the first review is not left to the maintainers |
+| [code-review](skills/code-review/SKILL.md) | review someone else's pull request as the agent reviewer and post findings with severity and evidence |
 | [go-code-style](skills/go-code-style/SKILL.md) | write and review Go code to the HeimdallOS code style and pass the `heimdall-lint` check |
 
 ## Installing the skills
