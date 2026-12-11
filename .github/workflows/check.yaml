@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The HeimdallOS Authors.
+name: check
+"on":
+  pull_request: {}
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: check the skills
+        run: python3 hack/check-skills.py
+      - name: check the plugin manifests
+        run: |
+          for f in .claude-plugin/*.json; do
+            python3 -m json.tool "$f" > /dev/null && echo "$f is valid JSON"
+          done
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: check sign-off
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for commit in $(git rev-list --no-merges "${BASE}..${HEAD}"); do
+            author="$(git log -1 --format='%an <%ae>' "${commit}")"
+            if ! git log -1 --format=%B "${commit}" | grep -qF "Signed-off-by: ${author}"; then
+              echo "::error::commit ${commit} has no Signed-off-by line for ${author}; sign off every commit with git commit --signoff"
+              missing=1
+            fi
+          done
+          exit "${missing}"

@@ -1,0 +1,13 @@
+{
+  "name": "heimdallos",
+  "owner": {
+    "name": "The HeimdallOS Authors"
+  },
+  "plugins": [
+    {
+      "name": "heimdallos",
+      "source": "./",
+      "description": "Procedures for AI coding agents that work on HeimdallOS."
+    }
+  ]
+}
