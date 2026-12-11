@@ -1,60 +1,51 @@
 ---
 name: reviewing-a-pull-request
-description: Review a pull request to a HeimdallOS repository, readability first, then correctness, tests, compatibility with Talos, licensing and the process rules. Use when asked to review a pull request, or before marking your own pull request ready.
+description: Review your own pull request to a HeimdallOS repository before you mark it ready, so that the first review is not left to the maintainers - check the evidence it must carry, prove that its tests fail without the change, and fix what the code-review checklist would block. Use before marking your own pull request ready for review, or before asking for a review again after changes. To review someone else's pull request, use the code-review skill.
 ---
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Reviewing a pull request
+# Reviewing your own pull request
 
-Code in HeimdallOS is written for the next person who reads it, and most of it is now written by agents.
-A review therefore starts with readability: if a maintainer cannot follow the change, it is not ready, however well it works.
-Reviewers block on readability as they block on bugs.
+Maintainers in every project we studied close pull requests whose authors left the first review to them: changes that do not compile, tests that cannot fail, fixes for problems nobody reproduced.
+The [Kubernetes AI guidance](https://github.com/kubernetes/community/blob/master/contributors/guide/contributing.md#ai-guidance) says it directly: verify the change yourself before you submit it.
+This skill is that verification for HeimdallOS.
+It uses the same checklist as the agent reviewer, in the [code-review skill](../code-review/SKILL.md), so that the reviewer finds nothing you could have found.
 
-## Before reading the code
+## 1. Can you explain it?
 
-1. Read the title, the body and the linked issue. Can you say in one sentence what the change does and why? If not, that is the first comment.
-2. Check the process rules:
-   - The title is a Conventional Commit subject; the `pr-title` check warns if not.
-   - The body references an issue (`Fixes HeimdallOS/heimdall#N` or `Part of ...`).
-   - The body says whether AI was used and whether a person read the code.
-   - Every commit is signed off, and new files carry the Apache-2.0 header; the `dco-and-licenses` check verifies both.
-3. Check out the branch in a separate worktree, not in your main checkout:
+Write, in the pull request description, what the change does and why, in two or three sentences of your own.
+Then read the diff from top to bottom and make sure that you can explain every line to a maintainer who asks.
+If you cannot, fix the code or the description before going on; a pull request whose author cannot explain it is closed.
 
-   ```sh
-   gh pr checkout <number> -R HeimdallOS/heimdall --branch review-<number>
-   ```
+## 2. Is it the only one?
 
-## Readability
+Search for open pull requests on the same issue and comment on the issue that you are working on it:
 
-Read the diff top to bottom as if you had to maintain it for five years.
-For Go code, check it against the [code style](https://github.com/HeimdallOS/heimdall/blob/main/docs/process/code-style.md); the `go-code-style` skill lists the rules in short form.
+```sh
+gh pr list -R HeimdallOS/<repo> --state open --search "<issue number> in:body"
+```
 
-- **Names.** Does every function, type and variable say what it is or does? `applyBondConfig` is a name; `process`, `handle`, `doStuff`, `data2` are not.
-- **Size.** Does each function do one thing? A function that needs a comment in the middle to separate its parts is two functions.
-- **Comments.** They explain why, not what. A comment that repeats the code is noise; a missing comment where the code makes a non-obvious choice is a defect.
-- **Error messages.** Each says what failed, with which object, and what the user can do: `"link dummy1: address 10.0.0.1/33 is not a valid prefix"`, not `"invalid input"`.
-- **Shape.** Is the change where a reader would look for it? New code next to related code, no new helper package for one function, no layer that only wraps another.
-- **Dead weight.** No commented-out code, unused parameters, speculative options, or TODOs without an issue.
+A fifth of the closed pull requests in the projects we studied were duplicates or superseded.
 
-## Correctness and tests
+## 3. Does it carry the evidence?
 
-- Does the code do what the body says, including the error paths? Try the edge cases in your head: empty input, a removed document, a node that reboots in the middle.
-- Every change in behaviour has a test that fails without the change. A change to boot, install or upgrade has a QEMU run (`e2e-qemu` label) linked in the pull request.
-- Tests assert results, not implementation details, and do not sleep to wait.
-- Controllers: inputs and outputs are declared, outputs are cleaned up, and errors that a retry cannot fix are reported, not returned in a loop.
+Check the table in step 2 of the [code-review skill](../code-review/SKILL.md#2-check-the-evidence).
+A change that needs an accepted design and does not have one goes back to the [writing-a-design-doc skill](../writing-a-design-doc/SKILL.md) before anything else.
+A change to boot, installation or upgrade gets the `e2e-qemu` label, and a change that a user sees gets a recording and a documentation page from a live run.
 
-## Compatibility, licensing, trademarks
+## 4. Do the tests test the change?
 
-- An existing Talos or HeimdallOS cluster upgrades and keeps working; a machine config written for Talos is still accepted. A change that breaks either needs an accepted design document.
-- Files from Talos keep their MPL-2.0 notice; MPL code is not moved into new Apache files.
-- No code or text copied from Business Source License projects (`siderolabs/omni`, `siderolabs/discovery-service`) or from `siderolabs/docs`.
-- No new artifact is named "Talos".
+Run the tests on the runner or in the test cluster, not on a laptop, and prove that the new tests fail without the change, as step 3 of the code-review skill shows.
 
-## Writing the review
+## 5. Walk the checklist
 
-- Put the most important finding first. Mark each comment as blocking or as a suggestion.
-- For each blocking comment, say what is wrong, why it matters, and what would fix it; propose the code when it is short.
-- Do not repeat what linters report; point to the failing check instead.
-- Approve only when every blocking comment is resolved and the checks are green. QA verdicts (`### QA Result:` comments) and the "QA verdicts" check are information for you, not a substitute for reading the code.
-- If you are an agent, say so in the review, and do not approve your own pull request.
+Go through step 4 of the code-review skill: purpose and design, compatibility with Talos, correctness, security, tests, readability against [code-style.md](https://github.com/HeimdallOS/heimdall/blob/main/docs/process/code-style.md), scope and size, documentation, process, licensing and names, and the signs of an unreviewed AI change.
+Fix every blocker and major finding you find.
+Where you decide not to fix something, say why in the description, so that the reviewer does not have to rediscover it.
+
+## 6. Mark it ready
+
+Mark the pull request ready only when the checks are green and steps 1 to 5 are done.
+The agent reviewer runs on it within a day, and a maintainer responds within two working days.
+Answer every finding yourself, with a fix or a reason, as [docs/process/code-review.md](https://github.com/HeimdallOS/heimdall/blob/main/docs/process/code-review.md#disagreements) describes.
