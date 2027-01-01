@@ -22,7 +22,13 @@ The skills complement `AGENTS.md` in each HeimdallOS repository.
 | [triaging-an-issue](skills/triaging-an-issue/SKILL.md) | check, reproduce, label and answer an issue |
 | [reviewing-a-pull-request](skills/reviewing-a-pull-request/SKILL.md) | check your own pull request before you mark it ready, so the first review is not left to the maintainers |
 | [code-review](skills/code-review/SKILL.md) | review someone else's pull request as the agent reviewer and post findings with severity and evidence |
+| [auditing-concurrency](skills/auditing-concurrency/SKILL.md) | audit the concurrency of a Go change blind, from the diff and the code only, with a goroutine timeline and race, stress or ctest evidence for each finding |
+| [testing-the-tests](skills/testing-the-tests/SKILL.md) | prove that the tests of a change fail without it, by reverting and mutating the fix hunk by hand, repeating runs with the race detector, fuzzing parsers and checking that a negative result could have found the defect |
+| [auditing-os-lifecycle](skills/auditing-os-lifecycle/SKILL.md) | audit a change for shutdown, upgrade, crash-consistency, persistent-state, clock, mount and PID 1 bugs, as part of code review |
 | [go-code-style](skills/go-code-style/SKILL.md) | write and review Go code to the HeimdallOS code style and pass the `heimdall-lint` check |
+| [weighing-a-change](skills/weighing-a-change/SKILL.md) | decide where a change pulls the project in the long run, whether it belongs in the base, and in what order to do it |
+| [auditing-privilege](skills/auditing-privilege/SKILL.md) | audit a change for privilege and security-boundary bugs: roles in machined and the node API, forwarded metadata, secrets, SELinux, pre-authentication paths and workflows |
+| [checking-talos-compatibility](skills/checking-talos-compatibility/SKILL.md) | prove that a change keeps the API, the machine configuration, resources, `talosctl`, upgrades and the way back compatible with Talos v1.15.0 |
 
 ## Installing the skills
 
