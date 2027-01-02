@@ -15,6 +15,7 @@ The skills complement `AGENTS.md` in each HeimdallOS repository.
 | [writing-a-design-doc](skills/writing-a-design-doc/SKILL.md) | write a design document before a change to the API, the configuration, boot or upgrade |
 | [adding-a-config-document](skills/adding-a-config-document/SKILL.md) | add a machine configuration document with validation, schema, documentation and tests |
 | [adding-a-controller](skills/adding-a-controller/SKILL.md) | add a controller to machined, with its resources and unit tests |
+| [changing-the-node-api](skills/changing-the-node-api/SKILL.md) | add or change a kind of the node API, from the design to the pull request |
 | [writing-an-integration-test](skills/writing-an-integration-test/SKILL.md) | prove a change on a booted cluster in `internal/integration/api` |
 | [writing-a-scenario](skills/writing-a-scenario/SKILL.md) | write a user scenario, or run one as a tester and post a QA verdict |
 | [running-e2e-on-runners](skills/running-e2e-on-runners/SKILL.md) | build images and run the QEMU end-to-end tests on the project's runners |
