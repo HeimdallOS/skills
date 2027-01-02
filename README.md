@@ -22,7 +22,19 @@ The skills complement `AGENTS.md` in each HeimdallOS repository.
 | [triaging-an-issue](skills/triaging-an-issue/SKILL.md) | check, reproduce, label and answer an issue |
 | [reviewing-a-pull-request](skills/reviewing-a-pull-request/SKILL.md) | check your own pull request before you mark it ready, so the first review is not left to the maintainers |
 | [code-review](skills/code-review/SKILL.md) | review someone else's pull request as the agent reviewer and post findings with severity and evidence |
+| [auditing-concurrency](skills/auditing-concurrency/SKILL.md) | audit the concurrency of a Go change blind, from the diff and the code only, with a goroutine timeline and race, stress or ctest evidence for each finding |
+| [testing-the-tests](skills/testing-the-tests/SKILL.md) | prove that the tests of a change fail without it, by reverting and mutating the fix hunk by hand, repeating runs with the race detector, fuzzing parsers and checking that a negative result could have found the defect |
+| [auditing-interactions](skills/auditing-interactions/SKILL.md) | audit node operations acting on one node or cluster at once (upgrade, reset, apply-config, reboot, shutdown, etcd membership, rotate-ca, upgrade-k8s), and sibling paths that should agree (talosctl and the node API, staged and immediate, one node and many) |
+| [auditing-os-lifecycle](skills/auditing-os-lifecycle/SKILL.md) | audit a change for shutdown, upgrade, crash-consistency, persistent-state, clock, mount and PID 1 bugs, as part of code review |
 | [go-code-style](skills/go-code-style/SKILL.md) | write and review Go code to the HeimdallOS code style and pass the `heimdall-lint` check |
+| [verifying-findings](skills/verifying-findings/SKILL.md) | put every finding through a gate before it goes into a review: a separate verifier tries to build a witness, severity is capped without one, a finding is never reversed on weaker evidence, and the ruled-out register is checked |
+| [weighing-a-change](skills/weighing-a-change/SKILL.md) | decide where a change pulls the project in the long run, whether it belongs in the base, and in what order to do it |
+| [reviewing-node-api](skills/reviewing-node-api/SKILL.md) | review the shape of node.heimdallos.dev changes: action and state kinds, verbs and subresources, fields and enums, status and errors, discovery and OpenAPI, the alias table and inventory, mixed-version upgrades |
+| [reviewing-selinux-changes](skills/reviewing-selinux-changes/SKILL.md) | review a change to the SELinux policy or labelling: rebuild and diff the compiled policy, follow domain transitions and new labels, and demand AVC evidence from a node in enforcing mode |
+| [reviewing-a-design](skills/reviewing-a-design/SKILL.md) | review a design in docs/design or in an issue before implementation: layer, existing primitives, claims checked against the code, one writer per state, failures, upgrade and the way back to Talos, tests, rollout |
+| [planning-the-roadmap](skills/planning-the-roadmap/SKILL.md) | plan a cycle for the whole project: diagnosis, health of the fork and the review queue, budgets, bets, what not to do, and decision records |
+| [auditing-privilege](skills/auditing-privilege/SKILL.md) | audit a change for privilege and security-boundary bugs: roles in machined and the node API, forwarded metadata, secrets, SELinux, pre-authentication paths and workflows |
+| [checking-talos-compatibility](skills/checking-talos-compatibility/SKILL.md) | prove that a change keeps the API, the machine configuration, resources, `talosctl`, upgrades and the way back compatible with Talos v1.15.0 |
 
 ## Installing the skills
 
