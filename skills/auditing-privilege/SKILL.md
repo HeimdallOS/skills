@@ -173,10 +173,12 @@ For any change that runs before the node has a configuration:
 - What does an unauthenticated caller see and change? Only non-sensitive reads and the first configuration may be possible.
 - For the one-time token, when it lands: is it compared in constant time, accepted once, bound to this node, and removed after use and on reset? Does it appear in the console log, in a resource or in the support bundle?
 
+For a change to the policy sources, `policy.33` or labels, the [reviewing-selinux-changes](../reviewing-selinux-changes/SKILL.md) skill rebuilds and diffs the compiled policy.
+
 ### GitHub workflows
 
 - `pull_request_target` runs with secrets on code from forks. On `origin/main` only the generated `project-auto-add.yaml` uses it, with `permissions: {}` and no checkout of the pull request. Any new use is a `BLOCKER` unless the job never checks out or runs pull request code.
-- A job that holds secrets or runs on `[self-hosted, heimdall, kvm]` must not run for forks: `heimdall-role-review.yaml` checks `github.event.pull_request.head.repo.full_name == github.repository`.
+- A job that holds secrets or runs on `[self-hosted, heimdall, kvm]` must not run code from forks. A `github.event.pull_request.head.repo.full_name == github.repository` condition in the workflow is not that boundary on a `pull_request` event: the workflow file comes from the merge commit, so the fork can delete the condition in its copy. The boundary is where the job runs (a runner the fork cannot reach, or a fresh machine per job) and whether a maintainer approves the run.
 - Every action is pinned to a commit that its repository published; `heimdall-action-pins.yaml` runs `hack/heimdall/check-action-pins.sh` and fails otherwise.
 - Token permissions are the smallest the job needs, set at the top of the workflow and narrowed per job; `actions/checkout` uses `persist-credentials: false`.
 - A value from the event (a branch name, a title, a label) is passed through `env:`, never expanded inside `run:`.

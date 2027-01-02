@@ -174,6 +174,8 @@ An assessment is advice; the maintainers decide.
 
 ## The monthly review
 
+The [planning-the-roadmap](../planning-the-roadmap/SKILL.md) skill turns this review into a plan for the cycle, with budgets, bets and decision records; the checks below are its minimum.
+
 Once a month, before the community meeting, look at the whole project rather than one change:
 
 - **Size of the fork.** Count the first-parent changes on `main` since the pinned Talos tag, the inherited files modified and deleted, and the upstream churn on those files. The runtime part of this diff should shrink or hold still.
