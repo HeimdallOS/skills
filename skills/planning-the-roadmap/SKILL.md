@@ -20,7 +20,7 @@ The output is a proposal for the maintainers.
 
 ## When to run it
 
-- **Every month, before the community meeting.** The full cycle below; the roadmap in `ROADMAP.md` says the meeting reviews it monthly.
+- **Every month, before the community meeting that reviews the roadmap.** The meeting itself is weekly (GOVERNANCE.md); `ROADMAP.md` says it reviews the roadmap every month, and that meeting gets the full cycle below. The weekly meetings get only the tripwire check.
 - **When a Talos minor or patch release lands.** Step 2 (time to take it in) and the budget check, because absorbing the release outranks everything the release does not block.
 - **When a strategic question comes up.** Step 7 alone: a decision record for one question, such as "own package base or not", "where scheduled backups live", "our own KVM extension".
 - **When a tripwire fires** (the list at the end).
@@ -44,22 +44,28 @@ A bet that answers none of the endings is "not now", however good it is.
 Use numbers from the repository, with the command next to each, so the next cycle can compare.
 Run them in the `heimdall` clone after `git fetch origin`.
 
-**Size of the fork in the runtime.** The inherited files in `machined` and the machinery that HeimdallOS modifies; this is the part that conflicts when Talos changes.
+**Size of the fork in the runtime.** The inherited files in `machined` and the machinery that HeimdallOS modifies or deletes; this is the part that conflicts when Talos changes. Count deletions too: when the replay of the series onto Talos `v1.15.0` stopped, the deleted hypervisor files (#29) were 50 of the 62 files resolved by hand.
 
 ```sh
 git diff --name-only --diff-filter=M v1.15.0 origin/main -- internal/app/machined pkg/machinery | wc -l
+git diff --name-only --diff-filter=D v1.15.0 origin/main -- internal/app/machined pkg/machinery | wc -l
 git rev-list --count --first-parent v1.15.0..origin/main
 ```
 
-On 2 January 2027 the first command printed 143.
+On 2 January 2027 the first command printed 143, up from 112 at `v1.15.0-heimdall.4` four days earlier. The monthly review in `weighing-a-change` counts the whole repository; this skill counts the runtime, because that is where the rebase hurts. Say which one a number is.
 
-**Upstream churn on those files.** How often Talos changes the files we modified since the fork; the `weighing-a-change` skill, step 4, has the loop. A file with high churn that we modify is where the next rebase hurts.
+**Upstream churn on those files.** How often Talos changes the files we modified since the fork (13 September 2026); the `weighing-a-change` skill, step 4, has the loop. A file with high churn that we modify is where the next rebase hurts. Fetch upstream without adding a remote to the clone:
 
-**Time to take in a Talos release.** From the Talos tag to the first HeimdallOS release built on it: Talos `v1.15.0` was tagged on 23 December 2026, and `v1.15.0-heimdall.4` moved the series onto it on 29 December, six days later.
+```sh
+git fetch --filter=tree:0 https://github.com/siderolabs/talos.git main:refs/remotes/upstream/main
+```
+
+**Time to take in a Talos release, and how.** From the Talos tag to the first HeimdallOS release built on it: Talos `v1.15.0` was tagged on 23 December 2026, and `v1.15.0-heimdall.4` moved the series onto it on 29 December, six days later. Record also whether the weekly replay produced it or a maintainer merged by hand: the move to `v1.15.0` was a manual merge (#204), because the replay stopped at the hypervisor removal with most of the series behind it. A release taken in by hand is the first ending getting closer, even when the number of days looks good.
 
 ```sh
 git log -1 --format=%cs v1.15.0
 git log -1 --format=%cs v1.15.0-heimdall.4
+gh run list -R HeimdallOS/heimdall --workflow heimdall-upstream.yaml --event schedule --limit 4 --json createdAt,conclusion
 ```
 
 **The review queue.** Inflow, outflow and what waits.
@@ -71,10 +77,26 @@ gh pr list -R HeimdallOS/heimdall --state open --limit 200 --json isDraft,additi
   --jq '"open \(length), drafts \([.[]|select(.isDraft)]|length), over 800 lines \([.[]|select(.additions>800)]|length)"'
 ```
 
-On 2 January 2027: 199 opened and 122 merged in 30 days; 62 open, 20 of them drafts, 22 above the 800-line limit of `docs/process/code-review.md`.
+On 2 January 2027: 199 opened and 122 merged in 30 days; 62 open, 20 of them drafts, 22 above 800 added lines. The 800-line rule of `docs/process/code-review.md` is about hand-written lines, so open the large ones and subtract generated files before calling a pull request too large.
+
+**Review that really happened.** A merge is not a review. Count the merged pull requests that carry an approval from someone other than the author:
+
+```sh
+gh pr list -R HeimdallOS/heimdall --state merged --limit 500 --search "merged:>=$(date -d '30 days ago' +%F)" --json author,reviews \
+  --jq '[.[]|.author.login as $a|select([.reviews[]|select(.state=="APPROVED" and .author.login!=$a)]|length>0)]|length'
+```
+
+On 2 January 2027 this printed 24 of 122. The review capacity of the project is what this number shows, not the merge count; when most merges carry no second approval, the third ending is closer than the test results suggest, and review capacity belongs in the diagnosis.
 Inflow above outflow for two cycles in a row means the project accepts work it cannot review; the plan must cut inflow (fewer parallel themes, larger pieces declined or split), not ask the maintainers to review faster.
 
-**What the tests do not see.** The node run of the integration tests uses `-test.short`, which skips suites such as the reboot and reset suites; issue #282 counted 173 of 448 tests skipped. A number that grows here means merged work that no test exercises.
+**What the tests do not see.** The node run of the integration tests uses `-test.short`, which skips suites such as the reboot and reset suites; issue #282 counted 173 of 448 tests skipped. A number that grows here means merged work that no test exercises. Count it from the log of the latest node run on `main`, at the depth of the tests and not of their subtests:
+
+```sh
+gh run view <run id> -R HeimdallOS/heimdall --log | grep -oE -- '--- (PASS|SKIP|FAIL): [A-Za-z0-9_/.-]+' \
+  | sort -u | awk '{n=split($3,a,"/"); if(n==3) print $2}' | sort | uniq -c
+```
+
+**Designs behind the work.** For each theme with open pull requests, the status line of its design in `docs/design/`. Pull requests that implement a design still marked proposed build on a decision nobody made; design 0001 was still proposed on 2 January 2027 while 17 pull requests implemented it.
 
 **Signs of drift** from the monthly list in `weighing-a-change`: two implementations of one thing, new fields in inherited documents, settings nobody asked for, drafts open for weeks, defaults that point to services a vendor controls.
 
@@ -82,8 +104,8 @@ Inflow above outflow for two cycles in a row means the project accepts work it c
 
 A budget turns the diagnosis into a limit that a reviewer can apply to a single pull request without reopening the strategy.
 
-- **Patch debt.** The count of modified inherited runtime files from step 2 may grow by at most a set number in the cycle, for example 10, unless the same cycle removes or moves out at least as many. A pull request that would break the budget waits for the next cycle or pays its way by moving something else out.
-- **Review time.** Estimate the review hours the maintainers have in the cycle, and keep a reserve of about a third for what nobody planned: security fixes, a Talos release, broken CI. Give the rest to the bets in step 5; a theme without a bet gets review time only from the reserve.
+- **Patch debt.** The count of modified and deleted inherited runtime files from step 2 may grow by at most a set number in the cycle, for example 10, unless the same cycle removes or moves out at least as many. Weigh each file by its upstream churn: a file Talos rarely touches costs less than one it changes every week, so a pull request that adds three hot files can break the budget that twelve quiet ones do not. A pull request that would break the budget waits for the next cycle or pays its way by moving something else out.
+- **Review time.** Ask each maintainer how many hours a week they can review in the cycle; without an answer, take the independent approvals of the last cycle as the measure of what the project really reviews. The hours do not pool: an author cannot approve their own pull request, so each maintainer's hours go to the others' work. Keep a reserve of about a third for what nobody planned: security fixes, a Talos release, broken CI. Give the rest to the bets in step 5; a theme without a bet gets review time only from the reserve.
 - **Work in progress.** No more open themes than the maintainers can hold in their heads; with two or three maintainers, three or four themes at once. A new theme opens when one closes.
 - **Share for the safety net and for deletion.** Give a fixed share, for example a quarter of the planned review time, to work that makes tests see more (issue #282, upgrade and rollback scenarios, fault injection) and to deleting or moving code out of the base. Deletion is progress and gets counted as such.
 
@@ -113,7 +135,7 @@ Score the candidates with `weighing-a-change` (value and long-term cost), then a
 - **Appetite.** How much review time the bet may take, fixed before it starts. When the appetite is spent and the bet is not done, it stops and comes back to the meeting; it does not quietly take the next cycle.
 - **Definition of done with evidence.** What a user can do at the end and the test or live run that proves it, for example "an upgrade through `kubectl` on three control plane nodes with one node killed mid-upgrade, recorded".
 - **Kill criterion.** What we would have to see to drop it, written before it starts: "the rebase of the next Talos patch release conflicts in these files", "no user asked for it in two cycles".
-- **One owner.** One maintainer answers for the bet; a bet with two owners and no decision between them is how #237 and #324 happened.
+- **One owner.** One maintainer answers for the bet, also when the code comes from a contributor who is not a maintainer; a bet with two owners and no decision between them is how #237 and #324 happened.
 
 Put the safety net first: work that makes the tests see more outranks work that adds what the tests cannot see yet.
 Then order by cost of delay, then by score.
@@ -128,6 +150,7 @@ Write an explicit list, each entry with one line of reason and, where it exists,
 - features that put cluster policy into `machined` when a cluster add-on or an extension calling the node API would do;
 - a second implementation of something the project already has.
 
+Keep a second, shorter list, **not this cycle**: work the project wants, but that waits because the budget is spent or it depends on another bet. The difference matters to contributors: "not doing" means "outside the base", while "not this cycle" means "later, in this order".
 A pull request in a not-doing area gets a short, friendly answer that points to this list instead of a full review.
 The list is reviewed every cycle, and an entry leaves it only by a decision recorded as in step 7.
 
@@ -146,7 +169,7 @@ A record holds:
 
 ## 8. Check the last cycle
 
-Before proposing the new plan, compare the last one with what happened:
+Before proposing the new plan, compare the last one with what happened. When there was no written plan, use the decisions of the last meetings that reviewed the roadmap (their notes in GitHub Discussions), and say so:
 
 - Which bets finished inside their appetite, which ran over, which were killed, and whether the kill criteria fired when they should have.
 - Whether the scores predicted the cost: a change scored as cheap to carry that caused a rebase conflict or a regression means the measurement missed something; write what.
@@ -165,7 +188,7 @@ Post it as an issue or a discussion a week before the meeting, so that lazy cons
 
 **Diagnosis.** <the three endings, one line of evidence each; anything new>
 
-**Health.** Modified inherited runtime files: <n> (last cycle <n>). Time to take in Talos <tag>: <days>. Pull requests opened / merged in 30 days: <n> / <n>; open <n>, drafts <n>, over 800 lines <n>. Integration tests skipped on the node run: <n>.
+**Health.** Inherited runtime files modified / deleted: <n> / <n> (last cycle <n> / <n>). Time to take in Talos <tag>: <days>, by the replay or by hand; last scheduled replays: <results>. Pull requests opened / merged in 30 days: <n> / <n>; merged with an approval from someone other than the author: <n>; open <n>, drafts <n>, over 800 hand-written lines <n>. Integration tests skipped on the node run: <n>. Designs still proposed with open implementations: <list>.
 
 **Budgets.** Patch debt: +<n> files at most. Review time: <hours>, reserve <hours>. Themes open at once: <n>. Safety net and deletion: <share>.
 
@@ -176,6 +199,8 @@ Post it as an issue or a discussion a week before the meeting, so that lazy cons
 **Order inside themes.** <dependencies, such as #285 before the node API calls>
 
 **Not doing.** <entries, one line each, with the outside path>
+
+**Not this cycle.** <entries, one line each, with what they wait for>
 
 **Decisions to record.** <questions that need a record this cycle>
 
@@ -194,7 +219,7 @@ Re-plan at once, without waiting for the month, when one of these happens:
 - a licence or ownership change in Talos, its package base, or a dependency the base needs;
 - a maintainer leaves or stops reviewing;
 - a regression in upgrade, reset or compatibility reaches a user;
-- review inflow exceeds outflow for two cycles in a row.
+- review inflow exceeds outflow for two cycles in a row, or most merges of a cycle carry no approval from someone other than the author.
 
 ## Sources
 
